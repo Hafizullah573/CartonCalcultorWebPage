@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carton Production Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px; 
+            direction: ltr;
+            background-image: url('bg.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.35); 
+            z-index: -1;
+        }
+
+        .excel-table {
+            width: 100%;
+            max-width: 1000px; 
+            margin: 0 auto;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
+            font-size: 15px; 
+            font-weight: bold;
+            text-align: center;
+            background-color: rgba(233, 238, 244, 0.96); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .excel-table th, .excel-table td {
+            border: 0.8px solid #5b5b5b !important;
+            padding: 8px 5px !important; 
+            vertical-align: middle;
+            color: #000000 !important;
+        }
+
+        .excel-table th {
+            background-color: #0070c0;
+            color: #000000 !important;
+            font-size: 19px; 
+            padding: 14px 6px !important;
+        }
+
+        .text-brown { color: #7f6000 !important; }
+        .text-red { color: #ff0000 !important; }
+
+        .bg-excel-gray { background-color: transparent; } 
+        .bg-excel-yellow { background-color: #ffff00; } 
+        .bg-excel-green { background-color: #92d050; } 
+
+        .table-input {
+            width: 110px; 
+            padding: 6px;  
+            border: 1px solid #a0a0a0;
+            border-radius: 4px;
+            font-size: 16px; 
+            font-weight: bold;
+            text-align: center;
+            color: #000000 !important;
+            background-color: rgba(255, 255, 255, 0.85); 
+        }
+
+        .input-box-name {
+            width: 95% !important;
+            padding: 6px;
+            border: 1px solid #a0a0a0;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            color: #000000 !important;
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .input-box-type {
+            width: 55% !important;
+            min-width: 100px;
+            padding: 6px;
+            border: 1px solid #a0a0a0;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            color: #ff0000 !important;
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .text-input-customer {
+            width: 90%;
+            padding: 6px;
+            border: 1px solid #a0a0a0;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            color: #000000 !important;
+            background-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .paper-input {
+            width: 85%;
+            padding: 5px;
+            border: 1px solid #a0a0a0;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            color: #000000 !important;
+            background-color: rgba(255, 255, 255, 0.6);
+            box-sizing: border-box;
+        }
+        
+        .mode-select {
+            padding: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid #a0a0a0;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            background-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .input-error {
+            border: 2px solid #ff0000 !important;
+            background-color: #ffcccc !important;
+            color: #ff0000 !important;
+        }
+
+        .print-btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .print-btn {
+            background-color: #0070c0;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 10px 35px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        .print-btn:hover {
+            background-color: #005691;
+        }
+
+        @media print {
+            body {
+                background-image: none !important;
+                background-color: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body::before {
+                display: none !important;
+            }
+            .excel-table {
+                box-shadow: none !important;
+                background-color: #ffffff !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .print-btn-container, .mode-select {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<table class="excel-table">
+    
+    <tr>
+        <th style="width: 33.33%;">Customer</th>
+        <th style="width: 33.33%;">Name of Box</th>
+        <th style="width: 33.33%;">Types of Box</th>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td><input type="text" id="customer_name" class="text-input-customer" placeholder="Customer Name..."></td>
+        <td><input type="text" id="box_name" class="input-box-name" placeholder="Enter Box Name..."></td>
+        <td><input type="text" id="box_type" class="input-box-type" placeholder="Type '3' or '5'..." oninput="updateLayersGrid()"></td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td>Reel For using</td>
+        <td id="reel_for_using_result">0</td>
+        <td>waste</td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+       
+        <td>Using Reel Decal</td>
+        
+       
+            
+            <td id="using_reel_decal_result" class="bg-excel-yellow">0</td>
+ 
+            
+        <td id="waste_result">0</td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td colspan="3">Carton Size</td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td>LENGHT</td>
+        <td>WIDTH</td>
+        <td>HEIGHT</td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td><input type="number" id="carton_length" class="table-input" placeholder="3 Digits" oninput="calculateAllCarton()"></td>
+        <td><input type="number" id="carton_width" class="table-input" placeholder="3 Digits" oninput="calculateAllCarton()"></td>
+        <td><input type="number" id="carton_height" class="table-input" placeholder="3 Digits" oninput="calculateAllCarton()"></td>
+    </tr>
+
+    <tr class="bg-excel-gray" id="ply_title_row">
+        <!-- مدیریت داینامیک کاملاً منظم -->
+    </tr>
+
+    <tr class="bg-excel-gray" style="font-size: 14px;" id="paper_input_row">
+        <!-- مدیریت داینامیک کاملاً منظم -->
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td>Width of Sheet</td>
+        <td>L / S</td>
+        <td>Qty</td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td id="width_of_sheet_result">0</td>
+        <td id="length_of_sheet_result" class="bg-excel-green">0</td>
+        <td><input type="number" id="carton_qty" class="table-input" placeholder="Qty..." oninput="calculateAllCarton()"></td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td>Cut</td>
+        <td id="cut_result">0</td>
+        <td>UP</td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td>Date of Production</td>
+        <td id="live_production_date">[LIVE DATE]</td>
+        
+        <td>
+            <select id="up_mode" class="mode-select" onchange="toggleUpMode()">
+                <option value="auto">Auto</option>
+                <option value="manual">Manual</option>
+            </select>
+        
+            <input type="number" id="up_input" class="table-input bg-excel-yellow" style="width: 70px; padding: 4px;" value="0" disabled oninput="calculateAllCarton()">
+        </td>
+        
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td>Flap</td>
+        <td>Height of Carton</td>
+        <td>Flap</td>
+    </tr>
+
+    <tr class="bg-excel-gray">
+        <td id="flap_result">0</td>
+        <td id="height_mirror_output">0</td>
+        <td id="flap_mirror_result">0</td>
+    </tr>
+
+</table>
+
+<div class="print-btn-container">
+    <button class="print-btn" onclick="window.print()">Print Invoice (چاپ فاکتور کارگاه)</button>
+</div>
+
+<script>
+function updateSystemDate() {
+    var today = new Date();
+    var dd = String(today.getDate()).padStart(2, '0');
+    var mm = String(today.getMonth() + 1).padStart(2, '0');
+    var yyyy = today.getFullYear();
+    var formattedDate = dd + '/' + mm + '/' + yyyy;
+    document.getElementById('live_production_date').innerText = formattedDate;
+}
+
+function updateLayersGrid() {
+    var typeText = document.getElementById('box_type').value;
+    var plyTitleRow = document.getElementById('ply_title_row');
+    var paperInputRow = document.getElementById('paper_input_row');
+    
+    if (typeText.includes('3')) {
+        plyTitleRow.innerHTML = `
+            <td style="width: 33.33%; color: #000000 !important; font-weight: bold; padding: 8px !important;">Ply 1</td>
+            <td style="width: 33.33%; color: #000000 !important; font-weight: bold; padding: 8px !important;">Ply 2</td>
+            <td style="width: 33.33%; color: #000000 !important; font-weight: bold; padding: 8px !important;">Ply 3</td>
+        `;
+        paperInputRow.innerHTML = `
+            <td style="padding: 6px !important;"><input type="text" class="paper-input" placeholder="Paper 1..."></td>
+            <td style="padding: 6px !important;"><input type="text" class="paper-input" placeholder="Paper 2..."></td>
+            <td style="padding: 6px !important;"><input type="text" class="paper-input" placeholder="Paper 3..."></td>
+        `;
+    } else if (typeText.includes('5')) {
+        plyTitleRow.innerHTML = `
+            <td style="padding: 0;"><table style="width:100%; border-collapse:collapse; border:none; background-color: transparent;"><tr><td style="width:50%; border:none !important; border-right:2px solid #5b5b5b !important; padding:10px 6px; font-weight: bold; color: #000000 !important;">Ply 1</td><td style="width:50%; border:none !important; padding:10px 6px; font-weight: bold; color: #000000 !important;">Ply 2</td></tr></table></td>
+            <td style="padding: 0;"><table style="width:100%; border-collapse:collapse; border:none; background-color: transparent;"><tr><td style="width:50%; border:none !important; border-right:2px solid #5b5b5b !important; padding:10px 6px; font-weight: bold; color: #000000 !important;">Ply 3</td><td style="width:50%; border:none !important; padding:10px 6px; font-weight: bold; color: #000000 !important;">Ply 4</td></tr></table></td>
+            <td style="padding: 10px 6px !important; color: #000000 !important; font-weight: bold;">Ply 5</td>
+        `;
+        paperInputRow.innerHTML = `
+            <td style="padding: 4px 0;"><table style="width:100%; border-collapse:collapse; border:none; background-color: transparent;"><tr><td style="width:50%; border:none !important; border-right:2px solid #5b5b5b !important; padding:2px;"><input type="text" class="paper-input" placeholder="P1..."></td><td style="width:50%; border:none !important; padding:2px;"><input type="text" class="paper-input" placeholder="P2..."></td></tr></table></td>
+            <td style="padding: 4px 0;"><table style="width:100%; border-collapse:collapse; border:none; background-color: transparent;"><tr><td style="width:50%; border:none !important; border-right:2px solid #5b5b5b !important; padding:2px;"><input type="text" class="paper-input" placeholder="P3..."></td><td style="width:50%; border:none !important; padding:2px;"><input type="text" class="paper-input" placeholder="P4..."></td></tr></table></td>
+            <td style="padding: 4px !important;"><input type="text" class="paper-input" placeholder="P5..."></td>
+        `;
+    } else {
+        plyTitleRow.innerHTML = `<td colspan="3" style="color: #555555; font-weight: bold; font-size: 15px; padding: 10px !important;">Please specify Types of Box first</td>`;
+        paperInputRow.innerHTML = `<td colspan="3" style="height: 38px;"></td>`;
+    }
+    calculateAllCarton();
+}
+
+function isValid3Digits(value) {
+    if (isNaN(value) || value === 0) return false;
+    return value >= 100 && value <= 999;
+}
+
+function toggleUpMode() {
+    var mode = document.getElementById('up_mode').value;
+    var upInput = document.getElementById('up_input');
+    
+    if (mode === "manual") {
+        upInput.disabled = false;
+        upInput.style.backgroundColor = "#ffffff";
+    } else {
+        upInput.disabled = true;
+        upInput.style.backgroundColor = "#ffff00";
+    }
+    calculateAllCarton();
+}
+
+function calculateAllCarton() {
+    var lengthInput = document.getElementById('carton_length');
+    var widthInput = document.getElementById('carton_width');
+    var heightInput = document.getElementById('carton_height');
+    var upInput = document.getElementById('up_input');
+    var modeSelect = document.getElementById('up_mode');
+
+    if(!lengthInput || !widthInput || !heightInput) return;
+
+    var mode = modeSelect ? modeSelect.value : "auto";
+    var lengthVal = parseFloat(lengthInput.value) || 0;
+    var widthVal = parseFloat(widthInput.value) || 0;
+    var heightVal = parseFloat(heightInput.value) || 0;
+    var qtyInput = document.getElementById('carton_qty');
+    var qtyVal = qtyInput ? (parseFloat(qtyInput.value) || 0) : 0;
+    
+    var isLengthValid = lengthInput.value === "" || isValid3Digits(lengthVal);
+    var isWidthValid = widthInput.value === "" || isValid3Digits(widthVal);
+    var isHeightValid = heightInput.value === "" || isValid3Digits(heightVal);
+
+    if (!isLengthValid) lengthInput.classList.add('input-error'); else lengthInput.classList.remove('input-error');
+    if (!isWidthValid) widthInput.classList.add('input-error'); else widthInput.classList.remove('input-error');
+    if (!isHeightValid) heightInput.classList.add('input-error'); else heightInput.classList.remove('input-error');
+
+    if ((lengthInput.value !== "" && !isLengthValid) || 
+        (widthInput.value !== "" && !isWidthValid) || 
+        (heightInput.value !== "" && !isHeightValid)) {
+        
+        document.getElementById('width_of_sheet_result').innerText = "ERROR";
+        document.getElementById('length_of_sheet_result').innerText = "ERROR";
+        document.getElementById('reel_for_using_result').innerText = "0";
+        document.getElementById('using_reel_decal_result').innerText = "0";
+        document.getElementById('waste_result').innerText = "0";
+        document.getElementById('cut_result').innerText = "0";
+        document.getElementById('flap_result').innerText = "0";
+        document.getElementById('flap_mirror_result').innerText = "0";
+        document.getElementById('height_mirror_output').innerText = "0";
+        return;
+    }
+
+    var singleUnitWidth = widthVal + heightVal;
+    var upVal = 0;
+
+    if (mode === "manual") {
+        upVal = parseFloat(upInput.value) || 0;
+    } else {
+        if (singleUnitWidth > 0) {
+            if ((singleUnitWidth * 4 + 25) >= 1300 && (singleUnitWidth * 4 + 25) <= 1800) {
+                upVal = 4;
+            } else if ((singleUnitWidth * 3 + 25) >= 1300 && (singleUnitWidth * 3 + 25) <= 1800) {
+                upVal = 3;
+            } else if ((singleUnitWidth * 2 + 25) >= 1300 && (singleUnitWidth * 2 + 25) <= 1800) {
+                upVal = 2;
+            } else {
+                if ((singleUnitWidth * 3 + 25) < 1300) {
+                    upVal = 3; 
+                } else {
+                    upVal = 2; 
+                }
+            }
+        }
+        if(upInput) upInput.value = upVal;
+    }
+
+    var widthSheet = (widthVal > 0 && heightVal > 0) ? (widthVal + heightVal) : 0;
+    var lengthSheet = (lengthVal > 0 && widthVal > 0) ? (((lengthVal + widthVal) * 2) + 40) : 0;
+    var cutVal = (qtyVal > 0 && upVal > 0) ? Math.round(qtyVal / upVal) : 0;
+    var flapResult = widthVal > 2 ? Math.round(widthVal / 2) : 0;
+    
+    var reelUsing = (widthVal > 0 || heightVal > 0) ? ((singleUnitWidth * upVal) + 25) : 0;
+    
+    var usingReelDecal = 0;
+    if (reelUsing > 0) {
+        var remainder = reelUsing % 50;
+        if (remainder <= 5 && remainder > 0) {
+            usingReelDecal = reelUsing - remainder;
+        } else {
+            usingReelDecal = Math.ceil(reelUsing / 50) * 50;
+        }
+    }
+    
+    var wasteResult = (usingReelDecal > 0) ? (usingReelDecal - reelUsing) : 0;
+    
+    document.getElementById('width_of_sheet_result').innerText = widthSheet;
+    document.getElementById('length_of_sheet_result').innerText = lengthSheet;
+    document.getElementById('reel_for_using_result').innerText = reelUsing;
+    document.getElementById('using_reel_decal_result').innerText = usingReelDecal;
+    document.getElementById('waste_result').innerText = wasteResult;
+    document.getElementById('cut_result').innerText = cutVal;
+    document.getElementById('flap_result').innerText = flapResult;
+    document.getElementById('flap_mirror_result').innerText = flapResult;
+    document.getElementById('height_mirror_output').innerText = heightVal;
+}
+
+window.onload = function() {
+    updateLayersGrid(); 
+    updateSystemDate();
+    // ۱. پیدا کردن منوی پایین (UP) و ستون وسط جدول بالا
+var upMenu = document.querySelector(".mode-select");
+var middleColumn = document.getElementById("using_reel_decal_result");
+
+if (upMenu && middleColumn) {
+    // گرفتن مقدار اولیه جدول هنگام لود شدن صفحه
+    var currentValue = middleColumn.innerHTML;
+   
+    // ایجاد کادر ورودی و بخش نمایش مقدار اتوماتیک
+    middleColumn.innerHTML = `
+        <span id="reel-auto-val">${currentValue}</span>
+        <input type="number" id="manual-reel-input" placeholder="0" class="table-input"
+               style="width: 100%; text-align: center; border: none; background: transparent; display: none;">
+    `;
+
+    var autoSpan = document.getElementById("reel-auto-val");
+    var manualInput = document.getElementById("manual-reel-input");
+
+    // تابع برای به‌روزرسانی محاسبات سیستم با مقدار دستی شما
+        function triggerCustomCalculation() {
+            if (upMenu.value === "manual" || upMenu.value === "Manual") {
+                // کدهای قدیمی شما برای خواندن عدد، متن داخل کل ستون را می‌خوانند.
+                // با این کار مقدار دستی تایپ شده را موقتاً به عنوان متن اصلی به آنها معرفی می‌کنیم.
+                var typedValue = manualInput.value || "0";
+               
+                // اجرای مجدد تابع محاسباتی قدیمی پروژه شما برای به روز شدن بخش waste
+                if (typeof updateLayersGrid === "function") {
+                    updateLayersGrid();
+                }
+               
+                // محاسبه دستی مستقیم بخش waste محض اطمینان بیشتر در صورت کار نکردن تابع اصلی
+                var reelUsingElem = document.getElementById("using_reel_decal_result"); // یا شناسه سلول Reel For Using شما
+                var wasteElem = document.getElementById("waste_result");
+                if (wasteElem) {
+                    // پیدا کردن عدد سلول بالایی (Reel for using) از روی ردیف‌های جدول
+                    var firstRowCell = middleColumn.parentElement.previousElementSibling?.cells[1];
+                    if (firstRowCell) {
+                        var reelForUsingVal = parseFloat(firstRowCell.innerText) || 0;
+                        var manualVal = parseFloat(typedValue) || 0;
+                        wasteElem.innerText = (reelForUsingVal - manualVal).toString();
+                    }
+                }
+            }
+        }
+    // ۲. تابع مدیریت پنهان و آشکار سازی کادر دستی
+    function checkMenuStatus() {
+        if (upMenu.value === "manual" || upMenu.value === "Manual") {
+            autoSpan.style.display = "none";
+            manualInput.style.display = "inline-block";
+            // حذف نشدن فوکوس کاربر در صورت باز بودن کادر
+            if (document.activeElement !== manualInput) {
+                manualInput.focus();
+            }
+                    triggerCustomCalculation();
+        } else {
+            manualInput.style.display = "none";
+            autoSpan.style.display = "inline-block";
+         if (typeof updateLayersGrid === "function"){
+                    updateLayersGrid();
+                    }
+        }
+    }
+
+    // ۳. گوش دادن به تغییرات منوی دستی/اتوماتیک
+    upMenu.addEventListener("change", checkMenuStatus);
+    
+    manualInput.addEventListener("input", triggerCustomCalculation);                
+                    
+    // ۴. کد محافظ پیشرفته: جلوگیری از پاک شدن کادر دستی توسط فرمول‌های قدیمی با تغییر عدد UP
+    var observer = new MutationObserver(function(mutations) {
+        // متوقف کردن موقت ناظر برای جلوگیری از لوپ و تداخل کدهای قدیمی
+        observer.disconnect();
+
+        if (upMenu.value === "manual" || upMenu.value === "Manual") {
+            // اگر منو دستی است، کدهای قدیمی شما اجازه تغییر ظاهر این خانه را ندارند و کادر دستی حفظ می‌شود
+            if (!middleColumn.contains(manualInput)) {
+                middleColumn.innerHTML = "";
+                middleColumn.appendChild(autoSpan);
+                middleColumn.appendChild(manualInput);
+            }
+            autoSpan.style.display = "none";
+            manualInput.style.display = "inline-block";
+        } else {
+            // اگر منو اتوماتیک است، اجازه بده کدهای قدیمی شما عدد جدید (مثلا فرمول جدید با تغییر عدد از ۴ به ۳) را جایگزین کنند
+            var cleanText = middleColumn.innerText.replace(/[^\d.-]/g, '');
+            if (cleanText && cleanText !== autoSpan.innerText) {
+                autoSpan.innerText = cleanText;
+            }
+            middleColumn.innerHTML = "";
+            middleColumn.appendChild(autoSpan);
+            middleColumn.appendChild(manualInput);
+            manualInput.style.display = "none";
+            autoSpan.style.display = "inline-block";
+        }
+
+        // فعال‌سازی مجدد ناظر پس از اعمال تغییرات امنیتی
+        observer.observe(middleColumn, { childList: true, subtree: true, characterData: true });
+    });
+
+    // شروع کار ناظر بر روی ستون جدول بالا
+    observer.observe(middleColumn, { childList: true, subtree: true, characterData: true });
+
+    // اجرای اولیه کد برای هماهنگی اولیه
+    checkMenuStatus();
+}
+};
+    
+    document.addEventListener("DOMContentLoaded", function() {
+    // پیدا کردن منوی پایین بر اساس کلاس آن (طبق تصویر شما کلاس آن mode-select است)
+    var upMenu = document.querySelector(".mode-select");
+    var container = document.getElementById("using_reel_decal_result");
+
+    if (upMenu && container) {
+        // ایجاد یک تابع برای بررسی وضعیت منو
+        function checkMenuStatus() {
+            if (upMenu.value === "manual") {
+                // اگر منو دستی بود و کادر ورودی هنوز ساخته نشده بود، آن را بساز
+                if (!document.getElementById("manual-reel-input")) {
+                    container.innerHTML = '<input type="number" id="manual-reel-input" placeholder="سایز رول" style="width: 80px; padding: 2px;">';
+                    document.getElementById("manual-reel-input").focus();
+                }
+            } else {
+                // اگر روی اتوماتیک بود، کادر را حذف کن و متن پیش‌فرض را برگردان
+                container.innerHTML = '<span id="reel-auto-text"></span>';
+            }
+        }
+
+        // ۱. گوش دادن به تغییرات منو بدون دستکاری ویژگی‌های داخلی آن
+        upMenu.addEventListener("change", checkMenuStatus);
+
+        // ۲. یک بار اجرای اوليه در هنگام لود شدن صفحه برای هماهنگی نهایی
+        checkMenuStatus();
+    }
+});
+</script>
+
+</body>
+</html>

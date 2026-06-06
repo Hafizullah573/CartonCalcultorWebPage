@@ -1,0 +1,16 @@
+{
+  "short_name": "CartonCalc",
+  "name": "Carton Production Calculator",
+  "icons": [
+    {
+      "src": "logo.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ],
+  "start_url": "index.html",
+  "background_color": "#e9eef4",
+  "theme-color": "#0070c0",
+  "display": "standalone",
+  "orientation": "portrait"
+}
